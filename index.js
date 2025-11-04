@@ -98,7 +98,7 @@ async function run() {
 
     app.get("/products/:id", async (req, res) => {
       const id = req.params.id;
-      const query = { _id: new ObjectId(id) };
+      const query = { _id: id };
       const result = await productCollection.findOne(query);
       res.send(result);
     });
@@ -122,6 +122,14 @@ async function run() {
       const result = await cursor.toArray();
       res.send(result);
     });
+    // get
+    app.get("/products/bids/:productsId", async (req, res) => {
+      const productsId = req.params.productsId;
+      const query = { product: productsId };
+      const cursor = bidsCollection.find(query).sort({ bid_price: -1 });
+      const result = await cursor.toArray();
+      res.send(result);
+    });
     // bids post
     app.post("/bids", async (req, res) => {
       const newbids = req.body;
@@ -132,7 +140,7 @@ async function run() {
     // bids delete
     app.delete("/bids/:id", async (req, res) => {
       const id = req.params.id;
-      const query = { _id: id };
+      const query = { _id: new ObjectId(id) };
       const result = await bidsCollection.deleteOne(query);
       res.send(result);
     });
